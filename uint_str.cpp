@@ -6,7 +6,6 @@
 #define ERROR(text) do {std::cout << "Error: " << text << std::endl; int crash = 1/0;} while (0);
 
 // TODO: Throw errors in the C++ way. Also change minus index access error into underflow
-// TODO: Overload the remaining operators
 // TODO: Implicit conversion to and from other integer types
 // TODO: Make wrapper class automatically switching between this and unsigned long long
 // TODO: then make class with all rationals, then all polynomials with int power
@@ -31,7 +30,20 @@ class uint_str {
     uint_str(const int& input): num(std::to_string(input)) {
         if (input < 0) ERROR("Cannot convert negative int to uint_str")
     }
+    uint_str(const short& input): num(std::to_string(input)) {
+        if (input < 0) ERROR("Cannot convert negative short to uint_str")
+    }
+    uint_str(const long& input): num(std::to_string(input)) {
+        if (input < 0) ERROR("Cannot convert negative long to uint_str")
+    }
+    uint_str(const long long& input): num(std::to_string(input)) {
+        if (input < 0) ERROR("Cannot convert negative long long to uint_str")
+    }
+    uint_str(const bool& input): num(input ? "1" : "0") {}
     uint_str(const unsigned long long& input): num(std::to_string(input)) {}
+    uint_str(const unsigned long& input): num(std::to_string(input)) {}
+    uint_str(const unsigned int& input): num(std::to_string(input)) {}
+    uint_str(const unsigned short& input): num(std::to_string(input)) {}
     uint_str(const std::string& input){
         num.reserve(input.size());
         for (int i = 0; i < input.size(); i++){
