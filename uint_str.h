@@ -6,7 +6,6 @@
 #define ERROR(text) do {std::cout << "Error: " << text << std::endl; int crash = 1/0;} while (0);
 
 // TODO: Throw errors in the C++ way. Also change minus index access error into underflow
-// TODO: Implicit conversion to and from other integer types
 // TODO: Make wrapper class automatically switching between this and unsigned long long
 // TODO: then make class with all rationals, then all polynomials with int power
 // so I can finally run gram-schmidt and the dot products will be absolutely zero
@@ -52,7 +51,7 @@ class uint_str {
         erase_front_zero();
     }
     uint_str(const char* input) : uint_str(std::string(input)){}
-    uint_str(const uint_str& copy):num(copy.num){}
+    uint_str(const uint_str& copy) = default;
     uint_str(const std::vector<unsigned int>& input) {
         num.reserve(input.size());
         bool init_zeroes = true;
@@ -65,9 +64,9 @@ class uint_str {
         }
         if (num.empty()) num = "0";
     }
-    // Unary plus. "Promotes" it to a std::string, similar to what it does to char.
     size_t size() const {return num.size();}
-    const std::string& operator+() const {return num;}
+    const std::string& operator+() const {return num;}// Unary plus.
+    // "Promotes" it to a std::string, similar to what it does to char.
     friend uint_str operator+(const uint_str& x, const uint_str& y);
     friend uint_str operator-(const uint_str& x, const uint_str& y);
     friend uint_str operator*(const uint_str& x, const uint_str& y);
@@ -105,6 +104,17 @@ class uint_str {
     // No overloading [] because this is an integer type.
     // If accessing digits are really needed, use the functions above
     // Or use const_cast on operator+() if you really know what you're doing
+
+    // conversion to other classes:
+    explicit operator unsigned long long() const {return std::stoi(num);}
+    explicit operator unsigned long() const {return std::stoi(num);}
+    explicit operator unsigned int() const {return std::stoi(num);}
+    explicit operator unsigned short() const {return std::stoi(num);}
+    explicit operator short() const {return std::stoi(num);}
+    explicit operator int() const {return std::stoi(num);}
+    explicit operator long() const {return std::stoi(num);}
+    explicit operator long long() const {return std::stoi(num);}
+    explicit operator bool() const {return !(num.size() == 1 && num[0] == '0');}
 };
 
 std::ostream& operator<<(std::ostream& os, const uint_str& number){
@@ -436,13 +446,4 @@ uint_str operator%(const uint_str& x, const uint_str& y) {
         // result.emplace_back(current_result_digit);
     }
     return x - sum;
-}
-
-int main(){
-    uint_str a = "10000000000000000000000000000000000000000001" ;
-    std::cout << a << std::endl;
-    std::cout << --a << std::endl;
-    std::cout << --a << std::endl;
-    std::cout << --a << std::endl;
-    return 0;
 }
