@@ -1,0 +1,436 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+#pragma GCC diagnostic ignored "-Wdiv-by-zero"
+#define ERROR(text) do {std::cout << "Error: " << text << std::endl; int crash = 1/0;} while (0);
+
+// TODO: Throw errors in the C++ way. Also change minus index access error into underflow
+// TODO: Overload the remaining operators
+// TODO: Implicit conversion to and from other integer types
+// TODO: Make wrapper class automatically switching between this and unsigned long long
+// TODO: then make class with all rationals, then all polynomials with int power
+// so I can finally run gram-schmidt and the dot products will be absolutely zero
+// P.S. Using strings was a big mistake
+
+class uint_str {
+    std::string num;
+    void erase_front_zero(){
+        size_t digits = 0;
+        for (size_t i = 0; i < num.size(); i++){
+            if (num[i] == '0') digits++;
+            else break;
+        }
+        num.erase(0,digits);
+        if (num.size() == 0) num = "0";
+    }
+
+    public:
+
+    uint_str(): num("0"){}
+    uint_str(const int& input): num(std::to_string(input)) {
+        if (input < 0) ERROR("Cannot convert negative int to uint_str")
+    }
+    uint_str(const unsigned long long& input): num(std::to_string(input)) {}
+    uint_str(const std::string& input){
+        num.reserve(input.size());
+        for (int i = 0; i < input.size(); i++){
+            if (input[i] <= '9' && input[i] >= '0') num += input[i];
+        }
+        erase_front_zero();
+    }
+    uint_str(const char* input) : uint_str(std::string(input)){}
+    uint_str(const uint_str& copy):num(copy.num){}
+    uint_str(const std::vector<unsigned int>& input) {
+        num.reserve(input.size());
+        bool init_zeroes = true;
+        for (size_t i = 0; i < input.size(); i++) {
+            if (init_zeroes) {
+                if (input[i] != 0) init_zeroes = false;
+                else continue;
+            }
+            if (input[i] <= 9) num.push_back(input[i] + '0');
+        }
+        if (num.empty()) num = "0";
+    }
+    // Unary plus. "Promotes" it to a std::string, similar to what it does to char.
+    size_t size() const {return num.size();}
+    const std::string& operator+() const {return num;}
+    friend uint_str operator+(const uint_str& x, const uint_str& y);
+    friend uint_str operator-(const uint_str& x, const uint_str& y);
+    friend uint_str operator*(const uint_str& x, const uint_str& y);
+    friend uint_str operator/(const uint_str& x, const uint_str& y);
+    friend uint_str operator%(const uint_str& x, const uint_str& y);
+    uint_str& operator+=(const uint_str& y);
+    uint_str& operator-=(const uint_str& y);
+    uint_str& operator*=(const uint_str& y) {*this = *this * y; return *this;}
+    uint_str& operator/=(const uint_str& y) {*this = *this / y; return *this;}
+    uint_str& operator%=(const uint_str& y) {*this = *this % y; return *this;}
+    uint_str operator++(int) {
+        uint_str current = *this;
+        *this += 1;
+        return current;
+    }
+    uint_str operator--(int) {
+        uint_str current = *this;
+        *this -= 1;
+        return current;
+    }
+    uint_str& operator++(){*this += 1; return *this;}
+    uint_str& operator--(){*this -= 1; return *this;}
+    bool operator!() const {return num.size() == 1 && num[0] == '0';}
+    uint_str& operator=(const uint_str& copy) = default;
+    char read_index(size_t i) const {
+        if (i >= num.size()) ERROR("Index out of range")
+        return num[i];
+    }
+    void set_index(size_t i,char x) {
+        if (i >= num.size()) ERROR("Index out of range")
+        if (x < '0' || x > '9') ERROR("Cannot set index to non-number. Use char \'0\' to \'9\'.")
+        if (i == 0 && x == '0') {num[i] = x; erase_front_zero();}
+        else num[i] = x;
+    }
+    // No overloading [] because this is an integer type.
+    // If accessing digits are really needed, use the functions above
+    // Or use const_cast on operator+() if you really know what you're doing
+};
+
+std::ostream& operator<<(std::ostream& os, const uint_str& number){
+    os << (+number);
+    return os;
+}
+
+bool operator!=(const uint_str& a, const uint_str& b){
+    if ((+a).size() != (+b).size()) return true;
+    for (size_t i = 0; i < (+a).size(); i++){
+        if ((+a)[i] != (+b)[i]) return true;
+    }
+    return false;
+}
+
+bool operator==(const uint_str& a, const uint_str& b){
+    return !(a!=b);
+}
+
+bool operator<(const uint_str& a, const uint_str& b){
+    if ((+a).size() < (+b).size()) return true;
+    if ((+a).size() > (+b).size()) return false; // check num of digits first
+    for (size_t i = 0; i < (+a).size(); i++){
+        if ((+a)[i] < (+b)[i]) return true; // When checking from left to right, any digit higher or lower..
+        if ((+a)[i] > (+b)[i]) return false; // decides whether a<b and succeeding digits do not matter
+    }
+    return false; // only falls to here if a==b
+}
+
+bool operator<=(const uint_str& a, const uint_str& b){
+    if ((+a).size() < (+b).size()) return true;
+    if ((+a).size() > (+b).size()) return false;
+    for (size_t i = 0; i < (+a).size(); i++){
+        if ((+a)[i] < (+b)[i]) return true;
+        if ((+a)[i] > (+b)[i]) return false;
+    }
+    return true;    // everything before is same as operator<()
+                    // except final return is switched to true, since it only falls here if equal
+}
+
+bool operator>(const uint_str& a, const uint_str& b){
+    return b < a;
+}
+
+bool operator>=(const uint_str& a, const uint_str& b){
+    return b <= a;
+}
+
+uint_str operator+(const uint_str& x, const uint_str& y){
+    bool this_larger = x.num.size() > y.num.size();
+    std::string sum = (this_larger ? x.num : y.num);
+    const std::string& added = this_larger ? y.num : x.num;
+    
+    bool carry = false;
+    size_t addex = added.size();
+    size_t sumex = sum.size();
+
+    do {
+        sumex--;
+        addex--;
+        sum[sumex] += (added[addex] + carry - '0');
+        if (sum[sumex] > '9'){
+            sum[sumex] -= 10;
+            carry = true;
+        }
+        else carry = false;
+    } while (addex);
+
+    if (!carry) return sum;
+
+    sumex--;
+    while (sumex < sum.size()) {    // parse this as sumex >= 0, but: size_t is unsigned so x >= 0 always true!
+        sum[sumex] += carry;        // so when sumex < 0 it wraps around, making it larger than sum.size()
+        if (sum[sumex] > '9'){
+            sum[sumex] -= 10;
+        }
+        else return sum;
+        sumex--;
+    }
+    sum = "1" + sum;
+    return sum;
+}
+
+uint_str& uint_str::operator+=(const uint_str& y) {
+    if (this->size() < y.size()) {
+        *this = *this + y;
+        return *this;
+    }
+
+    // yes, i copy-pasted the one above but now this is a reference so it saves the copying overhead
+    std::string& sum = this->num;
+    const std::string& added = y.num;
+
+    bool carry = false;
+    size_t addex = added.size();
+    size_t sumex = sum.size();
+
+    do {
+        sumex--;
+        addex--;
+        sum[sumex] += (added[addex] + carry - '0');
+        if (sum[sumex] > '9'){
+            sum[sumex] -= 10;
+            carry = true;
+        }
+        else carry = false;
+    } while (addex);
+
+    if (!carry) return *this;
+
+    sumex--;
+    while (sumex < sum.size()) {    // parse this as sumex >= 0, but: size_t is unsigned so x >= 0 always true!
+        sum[sumex] += carry;        // so when sumex < 0 it wraps around, making it larger than sum.size()
+        if (sum[sumex] > '9'){
+            sum[sumex] -= 10;
+        }
+        else return *this;
+        sumex--;
+    }
+    sum = "1" + sum;
+    return *this;
+}
+
+uint_str operator-(const uint_str& x,const uint_str& y){
+    uint_str result = x;
+
+    bool carry = false;
+    size_t rdex = result.num.size();
+    size_t ydex = y.num.size();
+
+    do{
+        rdex--;
+        ydex--;
+        result.num[rdex] = result.num[rdex] - y.num[ydex] + '0' - carry;
+        if (result.num[rdex] < '0'){
+            result.num[rdex] += 10;
+            carry = true;
+        }
+        else carry = false;
+    } while (ydex);
+    rdex--;
+    while (rdex < result.num.size()){
+        result.num[rdex] -= carry;
+        if (result.num[rdex] < '0'){
+            result.num[rdex] += 10;
+        }
+        else {
+            result.erase_front_zero();
+            return result;
+        }
+        rdex--;
+    }
+    if (carry) ERROR("Negative numbers are not supported")
+    result.erase_front_zero();
+    return result;
+}
+
+uint_str& uint_str::operator-=(const uint_str& y) {
+    uint_str& result = *this;
+    // exactly same as above but with result as reference
+    bool carry = false;
+    size_t rdex = result.num.size();
+    size_t ydex = y.num.size();
+
+    do{
+        rdex--;
+        ydex--;
+        result.num[rdex] = result.num[rdex] - y.num[ydex] + '0' - carry;
+        if (result.num[rdex] < '0'){
+            result.num[rdex] += 10;
+            carry = true;
+        }
+        else carry = false;
+    } while (ydex);
+    rdex--;
+    while (rdex < result.num.size()){
+        result.num[rdex] -= carry;
+        if (result.num[rdex] < '0'){
+            result.num[rdex] += 10;
+        }
+        else {
+            result.erase_front_zero();
+            return result;
+        }
+        rdex--;
+    }
+    if (carry) ERROR("Negative numbers are not supported")
+    result.erase_front_zero();
+    return result;
+}
+
+uint_str operator*(const uint_str& x, const uint_str& y){
+    unsigned int xnew[x.num.size()];
+    for (size_t i = 0; i < x.num.size(); i++) {
+        xnew[i] = x.num[i] - '0';
+    }
+    std::vector<unsigned int> result(x.num.size() + y.num.size());
+    unsigned int carry;
+    for (size_t i = 0; i < y.num.size(); i++) {
+        carry = 0;
+        for (size_t j = 0; j < x.num.size();j++) {
+            result[x.num.size() + y.num.size()-1-i-j] += (y.num[y.num.size()-1-i] - '0')*xnew[x.num.size()-1-j] + carry;
+            if (result[x.num.size() + y.num.size()-1-i-j] > 9) {
+                carry = result[x.num.size() + y.num.size()-1-i-j]/10;
+                result[x.num.size() + y.num.size()-1-i-j] %= 10;
+            }
+            else carry = 0;
+        }
+        result[y.num.size()-1-i] += carry;
+    }
+    return result;
+}
+
+uint_str operator/(const uint_str& x, const uint_str& y) {
+    if (y > x) return 0;
+    if (y == 0) ERROR("Division by zero!")
+    unsigned int divisor[y.num.size()];
+    for (size_t i = 0; i < y.num.size();i++) {
+        divisor[i] = y.num[i] - '0';
+    }
+    unsigned int dividend[x.num.size()];
+    for (size_t i = 0; i < x.num.size();i++) {
+        dividend[i] = x.num[i] - '0';
+    }
+    std::vector<unsigned int> sum(x.num.size());
+    std::vector<unsigned int> result;
+    result.reserve(x.size());
+    unsigned int current_result_digit;
+    for (size_t i = 0; i <= x.num.size() - y.num.size();i++) {
+        current_result_digit = 0;
+        while (true) {
+            for (size_t j = 0; j < y.num.size(); j++) {
+                sum[i+j] += divisor[j];
+                if (sum[i+j] > 9) {
+                    for (size_t k = i+j; k > 0 && sum[k] > 9; k--){
+                        sum[k] -= 10;
+                        sum[k-1] += 1;
+                    }
+                }
+            }
+            for (size_t j = 0; j < i + y.num.size(); j++) {
+                if (sum[j] < dividend[j]) {
+                    break;
+                }
+                if (sum[j] > dividend[j]) {
+                    goto loop_end;
+                }
+            }
+            current_result_digit++;
+        }
+        loop_end:
+        for (size_t j = 0; j < y.num.size(); j++) {
+            sum[i+j] -= divisor[j];
+            if (sum[i+j] > 9) {
+                for (size_t k = i+j; k > 0 && sum[k] > 9; k--){
+                    sum[k] += 10;
+                    sum[k-1] -= 1;
+                }
+            }
+        }
+        result.emplace_back(current_result_digit);
+    }
+    return result;
+}
+
+uint_str operator%(const uint_str& x, const uint_str& y) {
+    if (y == 0) ERROR("Modulus by zero!")
+    if (y == 1) return 0;
+    if (y == 2) {
+        return (x.num[x.num.size()-1] - '0') % 2;
+    }
+    if (y == 5) {
+        return (x.num[x.num.size()-1] - '0') % 5;
+    }
+    if (y == 3) {
+        if (x.num.size() == 1) return x.num[0] % 3;
+        uint_str sum;
+        for (size_t i = 0; i < x.num.size(); i++) {
+            sum += x.num[i];
+        }
+        sum -= static_cast<uint_str>('0')*static_cast<uint_str>(x.num.size());
+        return sum % static_cast<uint_str>(3);
+    }
+    // below is literally just the division code copied with some modifications
+    unsigned int divisor[y.num.size()];
+    for (size_t i = 0; i < y.num.size();i++) {
+        divisor[i] = y.num[i] - '0';
+    }
+    unsigned int dividend[x.num.size()];
+    for (size_t i = 0; i < x.num.size();i++) {
+        dividend[i] = x.num[i] - '0';
+    }
+    std::vector<unsigned int> sum(x.num.size());
+    // std::vector<unsigned int> result;
+    // unsigned int current_result_digit;
+    // we don't need the result, only the sum
+    for (size_t i = 0; i <= x.num.size() - y.num.size();i++) {
+        // current_result_digit = 0;
+        while (true) {
+            for (size_t j = 0; j < y.num.size(); j++) {
+                sum[i+j] += divisor[j];
+                if (sum[i+j] > 9) {
+                    for (size_t k = i+j; k > 0 && sum[k] > 9; k--){
+                        sum[k] -= 10;
+                        sum[k-1] += 1;
+                    }
+                }
+            }
+            for (size_t j = 0; j < i + y.num.size(); j++) {
+                if (sum[j] < dividend[j]) {
+                    break;
+                }
+                if (sum[j] > dividend[j]) {
+                    goto loop_end;
+                }
+            }
+            // current_result_digit++;
+        }
+        loop_end:
+        for (size_t j = 0; j < y.num.size(); j++) {
+            sum[i+j] -= divisor[j];
+            if (sum[i+j] > 9) {
+                for (size_t k = i+j; k > 0 && sum[k] > 9; k--){
+                    sum[k] += 10;
+                    sum[k-1] -= 1;
+                }
+            }
+        }
+        // result.emplace_back(current_result_digit);
+    }
+    return x - sum;
+}
+
+int main(){
+    uint_str a = "10000000000000000000000000000000000000000001" ;
+    std::cout << a << std::endl;
+    std::cout << --a << std::endl;
+    std::cout << --a << std::endl;
+    std::cout << --a << std::endl;
+    return 0;
+}
