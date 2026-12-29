@@ -1,12 +1,11 @@
+#pragma once
+
 #include <vector>
 #include <iostream>
 #include <typeinfo>
-#include <cstdlib>
 #include <cmath>
 
-#pragma GCC diagnostic ignored "-Wdiv-by-zero"
-#define ERROR(text) do {std::cout << "Error: " << text << std::endl; int crash = 1/0;} while (0);
-#define CHECK_DIM(x,y) if (x.get_dim() != y.get_dim()) {std::cout << "Error: Dimensions not equal!" << x << y << std::endl; int crash = 1/0;}
+#define CHECK_DIM(x,y) if (x.get_dim() != y.get_dim()) {throw std::invalid_argument("Vector dimensions not equal");}
 
 template<typename T>using Array = std::vector<T>;
 
@@ -17,16 +16,16 @@ template<typename T> class Vector{
     Array<T> member;
 public:
     Vector(const Array<T> init) : member{init} {
-        if (get_dim() == 0) ERROR("Cannot have 0 dimensions!")
+        if (get_dim() == 0) throw std::invalid_argument("Cannot initialise Vector with 0 dimensions");
     }
     Vector(const T init,const unsigned int dim) {
-        if (dim == 0) ERROR("Cannot have 0 dimensions!")
+        if (dim == 0) throw std::invalid_argument("Cannot initialise Vector with 0 dimensions");
         for (int i = 0; i < dim; i++) {
             member.push_back(init);
         }
     }
     Vector(const int dim){
-        if (dim <= 0) ERROR("Cannot have 0 or negative dimensions!")
+        if (dim <= 0) throw std::invalid_argument("Cannot initialise Vector with 0 or negative dimensions");
         for (int i = 0; i < dim; i++) {
             member.push_back(static_cast<T>(0));
         }
@@ -169,7 +168,8 @@ template<typename T>T operator,(const Vector<T>& x,const Vector<T>& y){
 
 // Cross product
 template<typename T>Vector<T> operator*(const Vector<T>& x, const Vector<T>& y){
-    if (x.get_dim() != 3 || y.get_dim() != 3) ERROR("Unique cross product only exists for dimension 3")
+    if (x.get_dim() != 3 || y.get_dim() != 3) throw std::invalid_argument
+    ("Cross product only exists for two vectors of dimension 3");
     Vector<T> product(3);
     product.i() = x.j()*y.k() - y.j()*x.k();
     product.j() = x.k()*y.i() - x.i()*y.k();
@@ -242,13 +242,4 @@ template<typename T>void gram_schmidt(Array<Vector<T>> &set){
     }
 }
 
-int main() {
-    Vector<int> a({1,2,3});
-    std::cout << a << std::endl;
-    Array<Vector<double>> set = {{1,3,5},{9,3,2},{5,0,4}};
-    std::cout << set[0] << set[1] << set[2] << std::endl;
-    gram_schmidt(set);
-    std::cout << set[0] << set[1] << set[2] << std::endl;
-    std::cout << (set[0],set[1]) << (set[1],set[2]) << (set[0],set[2]) << std::endl;
-    return 0;
-}
+#undef CHECK_DIM

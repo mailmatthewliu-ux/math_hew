@@ -99,7 +99,7 @@ class uint_str {
         if (i >= num.size()) throw std::range_error
         ("Index out of range - in uint_str::read_index(set_index(size_t i,char x))");
         if (x < '0' || x > '9') throw std::invalid_argument
-        ("x must be a char between \'0\' and \'9\' - in uint_str::read_index(set_index(size_t i,char x))");
+        (R"(x must be a char between '0' and '9' - in uint_str::read_index(set_index(size_t i,char x)))");
         if (i == 0 && x == '0') {num[i] = x; erase_front_zero();}
         else num[i] = x;
     }
@@ -107,7 +107,7 @@ class uint_str {
     // If accessing digits are really needed, use the functions above
     // Or use const_cast on operator+() if you really know what you're doing
 
-    // conversion to other classes:
+    // conversion to other classes (yes you have to cast):
     explicit operator unsigned long long() const {return std::stoi(num);}
     explicit operator unsigned long() const {return std::stoi(num);}
     explicit operator unsigned int() const {return std::stoi(num);}
