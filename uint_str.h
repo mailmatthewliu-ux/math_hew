@@ -1,11 +1,10 @@
+#pragma once
+
 #include <iostream>
 #include <string>
 #include <vector>
+#include <stdexcept>
 
-#pragma GCC diagnostic ignored "-Wdiv-by-zero"
-#define ERROR(text) do {std::cout << "Error: " << text << std::endl; int crash = 1/0;} while (0);
-
-// TODO: Throw errors in the C++ way. Also change minus index access error into underflow
 // TODO: Make wrapper class automatically switching between this and unsigned long long
 // TODO: then make class with all rationals, then all polynomials with int power
 // so I can finally run gram-schmidt and the dot products will be absolutely zero
@@ -27,16 +26,16 @@ class uint_str {
 
     uint_str(): num("0"){}
     uint_str(const int& input): num(std::to_string(input)) {
-        if (input < 0) ERROR("Cannot convert negative int to uint_str")
+        if (input < 0) throw std::domain_error("Cannot convert negative int to uint_str");
     }
     uint_str(const short& input): num(std::to_string(input)) {
-        if (input < 0) ERROR("Cannot convert negative short to uint_str")
+        if (input < 0) throw std::domain_error("Cannot convert negative short to uint_str");
     }
     uint_str(const long& input): num(std::to_string(input)) {
-        if (input < 0) ERROR("Cannot convert negative long to uint_str")
+        if (input < 0) throw std::domain_error("Cannot convert negative long to uint_str");
     }
     uint_str(const long long& input): num(std::to_string(input)) {
-        if (input < 0) ERROR("Cannot convert negative long long to uint_str")
+        if (input < 0) throw std::domain_error("Cannot convert negative long long to uint_str");
     }
     uint_str(const bool& input): num(input ? "1" : "0") {}
     uint_str(const unsigned long long& input): num(std::to_string(input)) {}
@@ -92,12 +91,15 @@ class uint_str {
     bool operator!() const {return num.size() == 1 && num[0] == '0';}
     uint_str& operator=(const uint_str& copy) = default;
     char read_index(size_t i) const {
-        if (i >= num.size()) ERROR("Index out of range")
+        if (i >= num.size()) throw std::range_error
+        ("Index out of range - in uint_str::read_index(i)");
         return num[i];
     }
     void set_index(size_t i,char x) {
-        if (i >= num.size()) ERROR("Index out of range")
-        if (x < '0' || x > '9') ERROR("Cannot set index to non-number. Use char \'0\' to \'9\'.")
+        if (i >= num.size()) throw std::range_error
+        ("Index out of range - in uint_str::read_index(set_index(size_t i,char x))");
+        if (x < '0' || x > '9') throw std::invalid_argument
+        ("x must be a char between \'0\' and \'9\' - in uint_str::read_index(set_index(size_t i,char x))");
         if (i == 0 && x == '0') {num[i] = x; erase_front_zero();}
         else num[i] = x;
     }
@@ -239,6 +241,8 @@ uint_str& uint_str::operator+=(const uint_str& y) {
 }
 
 uint_str operator-(const uint_str& x,const uint_str& y){
+    if (x.size() < y.size()) throw std::underflow_error
+    ("Subtraction resulted in negative number, not supported for uint_str");
     uint_str result = x;
 
     bool carry = false;
@@ -267,14 +271,17 @@ uint_str operator-(const uint_str& x,const uint_str& y){
         }
         rdex--;
     }
-    if (carry) ERROR("Negative numbers are not supported")
+    if (carry) throw std::underflow_error
+    ("Subtraction resulted in negative number, not supported for uint_str");
     result.erase_front_zero();
     return result;
 }
 
 uint_str& uint_str::operator-=(const uint_str& y) {
+    if (this->size() < y.size()) throw std::underflow_error
+    ("Subtraction resulted in negative number, not supported for uint_str");
     uint_str& result = *this;
-    // exactly same as above but with result as reference
+    // same as operator-() but with result as reference
     bool carry = false;
     size_t rdex = result.num.size();
     size_t ydex = y.num.size();
@@ -301,7 +308,8 @@ uint_str& uint_str::operator-=(const uint_str& y) {
         }
         rdex--;
     }
-    if (carry) ERROR("Negative numbers are not supported")
+    if (carry) throw std::underflow_error
+    ("Subtraction resulted in negative number, not supported for uint_str");
     result.erase_front_zero();
     return result;
 }
@@ -330,7 +338,7 @@ uint_str operator*(const uint_str& x, const uint_str& y){
 
 uint_str operator/(const uint_str& x, const uint_str& y) {
     if (y > x) return 0;
-    if (y == 0) ERROR("Division by zero!")
+    if (y == 0) throw std::invalid_argument("Division by zero");
     unsigned int divisor[y.num.size()];
     for (size_t i = 0; i < y.num.size();i++) {
         divisor[i] = y.num[i] - '0';
@@ -381,7 +389,7 @@ uint_str operator/(const uint_str& x, const uint_str& y) {
 }
 
 uint_str operator%(const uint_str& x, const uint_str& y) {
-    if (y == 0) ERROR("Modulus by zero!")
+    if (y == 0) throw std::invalid_argument("Modulus by zero");
     if (y == 1) return 0;
     if (y == 2) {
         return (x.num[x.num.size()-1] - '0') % 2;

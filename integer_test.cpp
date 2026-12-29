@@ -6,7 +6,7 @@
 
 int main() {
     uint_str a = 10;
-    uint_str b = 20;
-    std::cout << a << " " << b << std::endl;
+    uint_str b = 200;
+    std::cout << a-b << std::endl;
     return 0;
 }
