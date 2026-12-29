@@ -3,7 +3,6 @@
 //
 
 #include "vector.h"
-#include "uint_str.h"
 
 int main() {
     Vector<int> a({1,2,3});

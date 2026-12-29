@@ -22,6 +22,9 @@ class uint_str {
         if (num.size() == 0) num = "0";
     }
 
+    // No checking, assumes str is valid. Must be called explicitly with dummy bool.
+    uint_str(std::string&& input,bool) : num(std::move(input)) {}
+
     public:
 
     uint_str(): num("0"){}
@@ -51,6 +54,7 @@ class uint_str {
     }
     uint_str(const char* input) : uint_str(std::string(input)){}
     uint_str(const uint_str& copy) = default;
+    uint_str(uint_str&& copy) = default;
     uint_str(const std::vector<unsigned int>& input) {
         num.reserve(input.size());
         bool init_zeroes = true;
@@ -185,7 +189,7 @@ uint_str operator+(const uint_str& x, const uint_str& y){
         else carry = false;
     } while (addex);
 
-    if (!carry) return sum;
+    if (!carry) return uint_str(std::move(sum),true);
 
     sumex--;
     while (sumex < sum.size()) {    // parse this as sumex >= 0, but: size_t is unsigned so x >= 0 always true!
@@ -197,7 +201,7 @@ uint_str operator+(const uint_str& x, const uint_str& y){
         sumex--;
     }
     sum = "1" + sum;
-    return sum;
+    return uint_str(std::move(sum),true);
 }
 
 uint_str& uint_str::operator+=(const uint_str& y) {

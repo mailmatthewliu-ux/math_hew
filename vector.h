@@ -15,7 +15,10 @@ template<typename T>using Array = std::vector<T>;
 template<typename T> class Vector{
     Array<T> member;
 public:
-    Vector(const Array<T> init) : member{init} {
+    Vector(const Array<T>& init) : member{init} {
+        if (get_dim() == 0) throw std::invalid_argument("Cannot initialise Vector with 0 dimensions");
+    }
+    Vector(Array<T>&& init) : member{std::move(init)} {
         if (get_dim() == 0) throw std::invalid_argument("Cannot initialise Vector with 0 dimensions");
     }
     Vector(const T init,const unsigned int dim) {
@@ -24,14 +27,15 @@ public:
             member.push_back(init);
         }
     }
-    Vector(const int dim){
+    Vector(const int& dim){
         if (dim <= 0) throw std::invalid_argument("Cannot initialise Vector with 0 or negative dimensions");
         for (int i = 0; i < dim; i++) {
             member.push_back(static_cast<T>(0));
         }
     }
-    Vector(const unsigned int dim):Vector(static_cast<int>(dim)){}
-    Vector(const Vector&copy): member{copy.member}{}
+    Vector(const unsigned int& dim):Vector(static_cast<int>(dim)){}
+    Vector(const Vector&copy) = default;
+    Vector(Vector&&copy) = default;
     template<typename U>Vector(const Vector<U>& copy){
         for (int i = 0; i < copy.get_dim(); i++){
             member.push_back(static_cast<T>(copy[i]));
