@@ -130,12 +130,12 @@ class uint_str {
     explicit operator bool() const {return !(num.size() == 1 && num[0] == '0');}
 };
 
-std::ostream& operator<<(std::ostream& os, const uint_str& number){
+inline std::ostream& operator<<(std::ostream& os, const uint_str& number){
     os << (+number);
     return os;
 }
 
-bool operator!=(const uint_str& a, const uint_str& b){
+inline bool operator!=(const uint_str& a, const uint_str& b){
     if ((+a).size() != (+b).size()) return true;
     for (size_t i = 0; i < (+a).size(); i++){
         if ((+a)[i] != (+b)[i]) return true;
@@ -143,11 +143,11 @@ bool operator!=(const uint_str& a, const uint_str& b){
     return false;
 }
 
-bool operator==(const uint_str& a, const uint_str& b){
+inline bool operator==(const uint_str& a, const uint_str& b){
     return !(a!=b);
 }
 
-bool operator<(const uint_str& a, const uint_str& b){
+inline bool operator<(const uint_str& a, const uint_str& b){
     if ((+a).size() < (+b).size()) return true;
     if ((+a).size() > (+b).size()) return false; // check num of digits first
     for (size_t i = 0; i < (+a).size(); i++){
@@ -157,7 +157,7 @@ bool operator<(const uint_str& a, const uint_str& b){
     return false; // only falls to here if a==b
 }
 
-bool operator<=(const uint_str& a, const uint_str& b){
+inline bool operator<=(const uint_str& a, const uint_str& b){
     if ((+a).size() < (+b).size()) return true;
     if ((+a).size() > (+b).size()) return false;
     for (size_t i = 0; i < (+a).size(); i++){
@@ -168,15 +168,15 @@ bool operator<=(const uint_str& a, const uint_str& b){
                     // except final return is switched to true, since it only falls here if equal
 }
 
-bool operator>(const uint_str& a, const uint_str& b){
+inline bool operator>(const uint_str& a, const uint_str& b){
     return b < a;
 }
 
-bool operator>=(const uint_str& a, const uint_str& b){
+inline bool operator>=(const uint_str& a, const uint_str& b){
     return b <= a;
 }
 
-uint_str operator+(const uint_str& x, const uint_str& y){
+inline uint_str operator+(const uint_str& x, const uint_str& y){
     bool this_larger = x.num.size() > y.num.size();
     std::string sum = (this_larger ? x.num : y.num);
     const std::string& added = this_larger ? y.num : x.num;
@@ -211,7 +211,7 @@ uint_str operator+(const uint_str& x, const uint_str& y){
     return uint_str(std::move(sum),true);
 }
 
-uint_str& uint_str::operator+=(const uint_str& y) {
+inline uint_str& uint_str::operator+=(const uint_str& y) {
     if (this->size() < y.size()) {
         *this = *this + y;
         return *this;
@@ -251,7 +251,7 @@ uint_str& uint_str::operator+=(const uint_str& y) {
     return *this;
 }
 
-uint_str operator-(const uint_str& x,const uint_str& y){
+inline uint_str operator-(const uint_str& x,const uint_str& y){
     if (x.size() < y.size()) throw std::underflow_error
     ("Subtraction resulted in negative number, not supported for uint_str");
     uint_str result = x;
@@ -288,7 +288,7 @@ uint_str operator-(const uint_str& x,const uint_str& y){
     return result;
 }
 
-uint_str& uint_str::operator-=(const uint_str& y) {
+inline uint_str& uint_str::operator-=(const uint_str& y) {
     if (this->size() < y.size()) throw std::underflow_error
     ("Subtraction resulted in negative number, not supported for uint_str");
     uint_str& result = *this;
@@ -325,7 +325,7 @@ uint_str& uint_str::operator-=(const uint_str& y) {
     return result;
 }
 
-uint_str operator*(const uint_str& x, const uint_str& y){
+inline uint_str operator*(const uint_str& x, const uint_str& y){
     unsigned int xnew[x.num.size()];
     for (size_t i = 0; i < x.num.size(); i++) {
         xnew[i] = x.num[i] - '0';
@@ -347,7 +347,7 @@ uint_str operator*(const uint_str& x, const uint_str& y){
     return result;
 }
 
-uint_str operator/(const uint_str& x, const uint_str& y) {
+inline uint_str operator/(const uint_str& x, const uint_str& y) {
     if (y > x) return 0;
     if (y == 0) throw std::invalid_argument("Division by zero");
     unsigned int divisor[y.num.size()];
@@ -399,7 +399,7 @@ uint_str operator/(const uint_str& x, const uint_str& y) {
     return result;
 }
 
-uint_str operator%(const uint_str& x, const uint_str& y) {
+inline uint_str operator%(const uint_str& x, const uint_str& y) {
     if (y == 0) throw std::invalid_argument("Modulus by zero");
     if (y == 1) return 0;
     if (y == 2) {

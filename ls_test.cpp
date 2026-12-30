@@ -10,12 +10,13 @@ using std::endl;
 int main() {
     uint_ls a;
     uint_ls b = 100;
-    uint_ls c("10");
+    uint_str c("10");
     uint_ls d;
     d = std::move(c);
     cout << c << endl;
     cout << d << endl;
-    c.debug_print();
+    //c.debug_print();
     d.debug_print();
+    cout << uint_ls::max_small << endl;
     return 0;
 }
