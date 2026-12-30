@@ -60,7 +60,7 @@ public:
     uint_ls& operator=(const uint_ls&& copy) noexcept {
         is_big = copy.is_big;
         if (is_big) big = std::move(copy.big);
-        else small = std::move(copy.small);
+        else small = copy.small;
         return *this;
     }
     uint_ls(const std::vector<unsigned int>& input) {

@@ -11,13 +11,10 @@ int main() {
     uint_ls a;
     uint_ls b = 100;
     uint_ls c("10");
-    cout << a << endl;
-    cout << b << endl;
-    cout << c << endl;
     uint_ls d;
     d = std::move(c);
-    cout << d << endl;
     cout << c << endl;
+    cout << d << endl;
     c.debug_print();
     d.debug_print();
     return 0;
