@@ -119,14 +119,19 @@ class uint_str {
     // Or use const_cast on operator+() if you really know what you're doing
 
     // conversion to other classes (yes you have to cast):
-    explicit operator unsigned long long() const {return std::stoi(num);}
-    explicit operator unsigned long() const {return std::stoi(num);}
-    explicit operator unsigned int() const {return std::stoi(num);}
+    explicit operator unsigned long long() const {return std::stoull(num);}
+    explicit operator unsigned long() const {return std::stoul(num);}
+    explicit operator unsigned int() const {
+        unsigned long value = std::stoul(num);
+        if (value > static_cast<unsigned long>(static_cast<unsigned int>(-1)))
+            throw std::range_error("uint_str value too large to be converted to unsigned int");
+        return value;
+    }
     explicit operator unsigned short() const {return std::stoi(num);}
     explicit operator short() const {return std::stoi(num);}
     explicit operator int() const {return std::stoi(num);}
-    explicit operator long() const {return std::stoi(num);}
-    explicit operator long long() const {return std::stoi(num);}
+    explicit operator long() const {return std::stol(num);}
+    explicit operator long long() const {return std::stoll(num);}
     explicit operator bool() const {return !(num.size() == 1 && num[0] == '0');}
 };
 

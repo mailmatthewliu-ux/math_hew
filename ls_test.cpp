@@ -18,5 +18,10 @@ int main() {
     //c.debug_print();
     d.debug_print();
     cout << uint_ls::max_small << endl;
+    d = uint_ls::max_small - 1;
+    cout << "start" << endl;
+    (++d).debug_print();
+    (++d).debug_print();
+    (++d).debug_print();
     return 0;
 }

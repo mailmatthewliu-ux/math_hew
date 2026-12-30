@@ -193,7 +193,7 @@ inline uint_ls& uint_ls::operator+=(const uint_ls& y) {
     }
     unsigned long long sum = x.small + y.small;
     if (sum < x.small) { // overflow
-        x.big = static_cast<uint_str>(sum) + uint_ls::min_big;
+        x.big = sum + min_big;
         x.is_big = true;
         return x;
     }
