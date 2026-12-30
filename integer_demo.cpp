@@ -14,5 +14,7 @@ int main() {
     std::cout << a%b << std::endl;
     uint_str c = a + b;
     std::cout << c << std::endl;
+    c = a;
+    std::cout << c << std::endl;
     return 0;
 }

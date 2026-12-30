@@ -12,7 +12,7 @@
 
 class uint_str {
     std::string num;
-    void erase_front_zero(){
+    void erase_front_zero() noexcept {
         size_t digits = 0;
         for (size_t i = 0; i < num.size(); i++){
             if (num[i] == '0') digits++;
@@ -23,11 +23,11 @@ class uint_str {
     }
 
     // No checking, assumes str is valid. Must be called explicitly with dummy bool.
-    uint_str(std::string&& input,bool) : num(std::move(input)) {}
+    uint_str(std::string&& input,bool) noexcept : num(std::move(input)) {}
 
     public:
 
-    uint_str(): num("0"){}
+    uint_str() noexcept : num("0"){}
     uint_str(const int& input): num(std::to_string(input)) {
         if (input < 0) throw std::domain_error("Cannot convert negative int to uint_str");
     }
@@ -54,7 +54,15 @@ class uint_str {
     }
     uint_str(const char* input) : uint_str(std::string(input)){}
     uint_str(const uint_str& copy) = default;
-    uint_str(uint_str&& copy) = default;
+    uint_str(uint_str&& copy) noexcept : num(std::move(copy.num)) {copy.num = "0";}
+    uint_str& operator=(const uint_str& copy) = default;
+    uint_str& operator=(uint_str&& copy) noexcept {
+        if (this != &copy) {
+            num = std::move(copy.num);
+            copy.num = "0";
+        }
+        return *this;
+    }
     uint_str(const std::vector<unsigned int>& input) {
         num.reserve(input.size());
         bool init_zeroes = true;
@@ -67,7 +75,7 @@ class uint_str {
         }
         if (num.empty()) num = "0";
     }
-    size_t size() const {return num.size();}
+    size_t size() const noexcept {return num.size();}
     const std::string& operator+() const {return num;}// Unary plus.
     // "Promotes" it to a std::string, similar to what it does to char.
     friend uint_str operator+(const uint_str& x, const uint_str& y);
@@ -93,7 +101,6 @@ class uint_str {
     uint_str& operator++(){*this += 1; return *this;}
     uint_str& operator--(){*this -= 1; return *this;}
     bool operator!() const {return num.size() == 1 && num[0] == '0';}
-    uint_str& operator=(const uint_str& copy) = default;
     char read_index(size_t i) const {
         if (i >= num.size()) throw std::range_error
         ("Index out of range - in uint_str::read_index(i)");
