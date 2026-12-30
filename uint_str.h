@@ -76,7 +76,7 @@ class uint_str {
         if (num.empty()) num = "0";
     }
     size_t size() const noexcept {return num.size();}
-    const std::string& operator+() const {return num;}// Unary plus.
+    const std::string& operator+() const noexcept {return num;}// Unary plus.
     // "Promotes" it to a std::string, similar to what it does to char.
     friend uint_str operator+(const uint_str& x, const uint_str& y);
     friend uint_str operator-(const uint_str& x, const uint_str& y);

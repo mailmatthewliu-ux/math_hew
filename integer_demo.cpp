@@ -12,9 +12,10 @@ int main() {
     std::cout << a*b << std::endl;
     std::cout << a/b << std::endl;
     std::cout << a%b << std::endl;
-    uint_str c = a + b;
+    uint_str c(std::move(b));
     std::cout << c << std::endl;
-    c = a;
+    c = std::move(b);
     std::cout << c << std::endl;
+    std::cout << b << std::endl;
     return 0;
 }

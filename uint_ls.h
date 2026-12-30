@@ -50,6 +50,19 @@ public:
         if (is_big) big = std::move(copy.big);
         else small = std::move(copy.small);
     }
+
+    uint_ls& operator=(const uint_ls& copy) noexcept {
+        is_big = copy.is_big;
+        if (is_big) big = copy.big;
+        else small = copy.small;
+    }
+
+    uint_ls& operator=(const uint_ls&& copy) noexcept {
+        is_big = copy.is_big;
+        if (is_big) big = std::move(copy.big);
+        else small = std::move(copy.small);
+        return *this;
+    }
     uint_ls(const std::vector<unsigned int>& input) {
         big = input;
         if (big <= max_small) {
@@ -63,4 +76,18 @@ public:
     const uint_str& get_big() const noexcept {return big;}
     const unsigned long long& get_small() const noexcept {return small;}
     const bool& get_is_big() const noexcept {return is_big;}
+
+    void debug_print() const {
+        std::cout << "{" << std::endl;
+        std::cout << "big: " << big << std::endl;
+        std::cout << "small: " << small << std::endl;
+        std::cout << "is_big: " << is_big << std::endl;
+        std::cout << "}" << std::endl;
+    }
 };
+
+std::ostream& operator<<(std::ostream& os, const uint_ls& number){
+    if (number.get_is_big()) {os << number.get_big();}
+    else {os << number.get_small();}
+    return os;
+}
