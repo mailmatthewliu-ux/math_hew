@@ -18,19 +18,9 @@ int main() {
     //c.debug_print();
     d.debug_print();
     cout << uint_ls::max_small << endl;
-    d = uint_ls::max_small +3;
+    d = uint_ls::max_small -3;
     cout << "start\n\n\n\n" << endl;
-    (--d).debug_print();
-    (--d).debug_print();
-    (--d).debug_print();
-    d--;
-    d.debug_print();
-    d += 100;
-    d.debug_print();
-    d = d - 1000;
-    d.debug_print();
-    d = d+1000;
-    d -= 1000;
+    d -= uint_ls::max_small - 3;
     d.debug_print();
     return 0;
 }

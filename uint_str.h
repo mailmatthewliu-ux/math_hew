@@ -76,8 +76,8 @@ class uint_str {
         if (num.empty()) num = "0";
     }
     size_t size() const noexcept {return num.size();}
-    const std::string& operator+() const noexcept {return num;}// Unary plus.
-    // "Promotes" it to a std::string, similar to what it does to char.
+    const std::string& operator*() const noexcept {return num;} // Unary star.
+    // "Dereferences" it to the underlying std::string.
     friend uint_str operator+(const uint_str& x, const uint_str& y);
     friend uint_str operator-(const uint_str& x, const uint_str& y);
     friend uint_str operator*(const uint_str& x, const uint_str& y);
@@ -101,12 +101,11 @@ class uint_str {
     uint_str& operator++(){*this += 1; return *this;}
     uint_str& operator--(){*this -= 1; return *this;}
     bool operator!() const {return num.size() == 1 && num[0] == '0';}
-    char read_index(size_t i) const {
-        if (i >= num.size()) throw std::range_error
-        ("Index out of range - in uint_str::read_index(i)");
+    [[nodiscard]] const char& operator[](size_t const i) const {
         return num[i];
     }
-    void set_index(size_t i,char x) {
+    // operator[] is only used for reading, because writing needs to be checked
+    void set_index(size_t const i,char const x) {
         if (i >= num.size()) throw std::range_error
         ("Index out of range - in uint_str::read_index(set_index(size_t i,char x))");
         if (x < '0' || x > '9') throw std::invalid_argument
@@ -114,9 +113,15 @@ class uint_str {
         if (i == 0 && x == '0') {num[i] = x; erase_front_zero();}
         else num[i] = x;
     }
-    // No overloading [] because this is an integer type.
-    // If accessing digits are really needed, use the functions above
-    // Or use const_cast on operator+() if you really know what you're doing
+
+    void set_index(size_t const i,int const x) {
+        if (i >= num.size()) throw std::range_error
+        ("Index out of range - in uint_str::read_index(set_index(size_t i,char x))");
+        if (x < 0 || x > 9) throw std::invalid_argument
+        (R"(x must be a char between '0' and '9' - in uint_str::read_index(set_index(size_t i,char x)))");
+        if (i == 0 && x == 0) {num[i] = x + '0'; erase_front_zero();}
+        else num[i] = x + '0';
+    }
 
     // conversion to other classes (yes you have to cast):
     explicit operator unsigned long long() const {return std::stoull(num);}
@@ -136,14 +141,14 @@ class uint_str {
 };
 
 inline std::ostream& operator<<(std::ostream& os, const uint_str& number){
-    os << (+number);
+    os << *number;
     return os;
 }
 
 inline bool operator!=(const uint_str& a, const uint_str& b){
-    if ((+a).size() != (+b).size()) return true;
-    for (size_t i = 0; i < (+a).size(); i++){
-        if ((+a)[i] != (+b)[i]) return true;
+    if (a.size() != b.size()) return true;
+    for (size_t i = 0; i < a.size(); i++){
+        if (a[i] != b[i]) return true;
     }
     return false;
 }
@@ -153,21 +158,21 @@ inline bool operator==(const uint_str& a, const uint_str& b){
 }
 
 inline bool operator<(const uint_str& a, const uint_str& b){
-    if ((+a).size() < (+b).size()) return true;
-    if ((+a).size() > (+b).size()) return false; // check num of digits first
-    for (size_t i = 0; i < (+a).size(); i++){
-        if ((+a)[i] < (+b)[i]) return true; // When checking from left to right, any digit higher or lower..
-        if ((+a)[i] > (+b)[i]) return false; // decides whether a<b and succeeding digits do not matter
+    if (a.size() < b.size()) return true;
+    if (a.size() > b.size()) return false; // check num of digits first
+    for (size_t i = 0; i < a.size(); i++){
+        if (a[i] < b[i]) return true; // When checking from left to right, any digit higher or lower..
+        if (a[i] > b[i]) return false; // decides whether a<b and succeeding digits do not matter
     }
     return false; // only falls to here if a==b
 }
 
 inline bool operator<=(const uint_str& a, const uint_str& b){
-    if ((+a).size() < (+b).size()) return true;
-    if ((+a).size() > (+b).size()) return false;
-    for (size_t i = 0; i < (+a).size(); i++){
-        if ((+a)[i] < (+b)[i]) return true;
-        if ((+a)[i] > (+b)[i]) return false;
+    if (a.size() < b.size()) return true;
+    if (a.size() > b.size()) return false;
+    for (size_t i = 0; i < a.size(); i++){
+        if (a[i] < b[i]) return true;
+        if (a[i] > b[i]) return false;
     }
     return true;    // everything before is same as operator<()
                     // except final return is switched to true, since it only falls here if equal
