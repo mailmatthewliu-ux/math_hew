@@ -23,5 +23,7 @@ int main() {
     (++d).debug_print();
     (++d).debug_print();
     (++d).debug_print();
+    d++;
+    d.debug_print();
     return 0;
 }

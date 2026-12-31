@@ -113,8 +113,8 @@ public:
 
     friend uint_ls operator+(const uint_ls& x, const uint_ls& y);
     uint_ls& operator+=(const uint_ls& y);
-    uint_ls& operator++() {*this += 1; return *this;}
-    uint_ls operator++(int) {uint_ls copy = *this; *this += 1; return copy;}
+    uint_ls& operator++();
+    uint_ls operator++(int);
     friend uint_ls operator-(const uint_ls& x, const uint_ls& y);
     uint_ls& operator-=(const uint_ls& y);
     uint_ls& operator--() {*this -= 1; return *this;}
@@ -200,3 +200,30 @@ inline uint_ls& uint_ls::operator+=(const uint_ls& y) {
     x.small = sum;
     return x;
 }
+
+inline uint_ls& uint_ls::operator++() {
+    if (!is_big) {
+        ++small;
+        if (!small) {
+            big = min_big;
+            is_big = true;
+        }
+    }
+    else ++big;
+    return *this;
+}
+
+inline uint_ls uint_ls::operator++(int) {
+    uint_ls copy = *this;
+    if (!is_big) {
+        ++small;
+        if (!small) {
+            big = min_big;
+            is_big = true;
+        }
+    }
+    else ++big;
+    return copy;
+}
+
+// inline uint_ls operator-(const uint_ls& x, const uint_ls& y);
