@@ -105,7 +105,7 @@ public:
 
     void debug_print() const {
         std::cout << "{" << std::endl;
-        std::cout << "big: " << big << std::endl;
+        std::cout << "big  : " << big << std::endl;
         std::cout << "small: " << small << std::endl;
         std::cout << "is_big: " << is_big << std::endl;
         std::cout << "}" << std::endl;
@@ -117,8 +117,8 @@ public:
     uint_ls operator++(int);
     friend uint_ls operator-(const uint_ls& x, const uint_ls& y);
     uint_ls& operator-=(const uint_ls& y);
-    uint_ls& operator--() {*this -= 1; return *this;}
-    uint_ls operator--(int) {uint_ls copy = *this; *this -= 1; return copy;}
+    uint_ls& operator--();
+    uint_ls operator--(int);
     friend uint_ls operator*(const uint_ls& x, const uint_ls& y);
     uint_ls& operator*=(const uint_ls& y);
     friend uint_ls operator/(const uint_ls& x, const uint_ls& y);
@@ -226,4 +226,78 @@ inline uint_ls uint_ls::operator++(int) {
     return copy;
 }
 
-// inline uint_ls operator-(const uint_ls& x, const uint_ls& y);
+inline uint_ls operator-(const uint_ls& x, const uint_ls& y) {
+    if (!x.is_big && !y.is_big) {
+        if (x.small < y.small) throw std::underflow_error
+        ("Subtraction resulted in negative number, not supported for uint_ls");
+        return x.small - y.small;
+    }
+    if (x.is_big && !y.is_big) {
+        return x.big - y.small;
+    }
+    if (x.is_big && y.is_big) {
+        return x.big - y.big;
+    }
+    throw std::underflow_error("Subtraction resulted in negative number, not supported for uint_ls");
+    return 0;
+}
+
+inline uint_ls& uint_ls::operator-=(const uint_ls& y) {
+    if (!is_big && !y.is_big) {
+        if (small < y.small) throw std::underflow_error
+        ("Subtraction resulted in negative number, not supported for uint_ls");
+        small -= y.small;
+        return *this;
+    }
+    if (is_big && !y.is_big) {
+        big -= y.small;
+        if (big <= max_small) {
+            is_big = false;
+            small = static_cast<unsigned long long>(big);
+        }
+        return *this;
+    }
+    if (is_big && y.is_big) {
+        big -= y.big;
+        if (big <= max_small) {
+            is_big = false;
+            small = static_cast<unsigned long long>(big);
+        }
+        return *this;
+    }
+    throw std::underflow_error("Subtraction resulted in negative number, not supported for uint_ls");
+    return *this;
+}
+
+inline uint_ls& uint_ls::operator--() {
+    if (!is_big) {
+        if (!small) throw std::underflow_error
+        ("Subtraction resulted in negative number, not supported for uint_ls");
+        --small;
+    }
+    else {
+        if (big == min_big) {
+            small = -1;
+            is_big = false;
+        }
+        else --big;
+    }
+    return *this;
+}
+
+inline uint_ls uint_ls::operator--(int) {
+    uint_ls copy = *this;
+    if (!is_big) {
+        if (!small) throw std::underflow_error
+        ("Subtraction resulted in negative number, not supported for uint_ls");
+        --small;
+    }
+    else {
+        if (big == min_big) {
+            small = -1;
+            is_big = false;
+        }
+        else --big;
+    }
+    return copy;
+}
